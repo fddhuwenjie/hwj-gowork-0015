@@ -131,7 +131,7 @@ func (s *MemoryStore) FindOverlappingShifts(stationID, callsignID string, start,
 	var result []domain.Shift
 	for _, sh := range s.shifts {
 		if (stationID != "" && sh.StationID == stationID) || (callsignID != "" && sh.CallsignID == callsignID) {
-			effEnd := sh.EffectiveEnd()
+			effEnd := sh.End
 			// 重叠条件：班次有效区间与查询区间相交
 			if sh.Start.Before(end) && effEnd.After(start) {
 				result = append(result, sh)
