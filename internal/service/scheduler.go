@@ -130,7 +130,7 @@ func (s *Scheduler) CheckIn(shiftID int64, checkTime time.Time) (domain.Shift, e
 		return domain.Shift{}, errors.New("班次已签到")
 	}
 	// 检查签到时间窗口：允许提前 checkInLead 至班次结束
-	if !checkTime.After(sh.Start.Add(-checkInLead)) || checkTime.After(sh.End) {
+	if checkTime.Before(sh.Start.Add(-checkInLead)) || checkTime.After(sh.End) {
 		return domain.Shift{}, ErrCheckInNotAllowed
 	}
 	// 注意：如果当前时间已超过班次结束时间，则不允许签到（除非时间窗口包含过去？但已结束班次不能签到）
