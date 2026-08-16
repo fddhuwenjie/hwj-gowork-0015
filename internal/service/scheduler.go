@@ -95,8 +95,10 @@ func (s *Scheduler) CreateShift(stationID, callsignID string, start, end time.Ti
 		return domain.Shift{}, ErrCallsignNotFound
 	}
 
-	// 查询重叠：分别检查电台和呼号
-	overlapping := s.store.FindOverlappingShifts(stationID, "", start, end)
+	// 查询重叠：同一电台或同一呼号的班次时间不能重叠。
+	// FindOverlappingShifts 按“电台相同或呼号相同”取并集，因此一次调用即可
+	// 同时覆盖电台占用冲突与呼号占用冲突；不同电台且不同呼号的班次不受影响。
+	overlapping := s.store.FindOverlappingShifts(stationID, callsignID, start, end)
 	if len(overlapping) > 0 {
 		return domain.Shift{}, ErrOverlap
 	}

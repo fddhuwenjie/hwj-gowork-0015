@@ -79,6 +79,32 @@ func TestCreateShiftOverlapCallsign(t *testing.T) {
 	}
 }
 
+func TestCreateShiftDifferentCallsignDifferentStationAllowed(t *testing.T) {
+	now := time.Date(2024, 1, 1, 9, 0, 0, 0, time.UTC)
+	s := newTestScheduler(now)
+	stID, csID, _ := registerTestEntities(s)
+	// 第二个电台与第二个呼号
+	st2, _ := s.RegisterStation("另一个电台")
+	cs2, _ := s.RegisterCallsign("TEST2")
+
+	start := now.Add(1 * time.Hour)
+	end := start.Add(2 * time.Hour)
+
+	// 电台1 + 呼号1 的班次
+	if _, err := s.CreateShift(stID, csID, start, end); err != nil {
+		t.Fatalf("第一次创建班次失败: %v", err)
+	}
+
+	// 不同电台、不同呼号、时间完全重叠，属于合法排班，应当成功
+	sh2, err := s.CreateShift(st2.ID, cs2.ID, start, end)
+	if err != nil {
+		t.Fatalf("不同呼号在不同电台的重叠排班应当成功，实际失败: %v", err)
+	}
+	if sh2.ID == 0 {
+		t.Fatal("班次未创建")
+	}
+}
+
 func TestCheckInBoundary(t *testing.T) {
 	now := time.Date(2024, 1, 1, 9, 0, 0, 0, time.UTC)
 	s := newTestScheduler(now)
