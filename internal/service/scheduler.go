@@ -100,11 +100,6 @@ func (s *Scheduler) CreateShift(stationID, callsignID string, start, end time.Ti
 	if len(overlapping) > 0 {
 		return domain.Shift{}, ErrOverlap
 	}
-	overlapping = s.store.FindOverlappingShifts("", callsignID, start, end)
-	if len(overlapping) > 0 {
-		return domain.Shift{}, ErrOverlap
-	}
-
 	sh := domain.Shift{
 		StationID:  stationID,
 		CallsignID: callsignID,
