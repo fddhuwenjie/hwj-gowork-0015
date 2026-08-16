@@ -186,7 +186,7 @@ func (s *Scheduler) GetOccupancy(callsignID string, from, to *time.Time) ([]doma
 		if shifts[i].Start.Equal(shifts[j].Start) {
 			return shifts[i].ID < shifts[j].ID
 		}
-		return shifts[i].Start.After(shifts[j].Start)
+		return shifts[i].Start.Before(shifts[j].Start)
 	})
 	return shifts, nil
 }
