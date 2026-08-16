@@ -128,6 +128,20 @@ func TestCheckInBoundary(t *testing.T) {
 	}
 }
 
+func TestEndedShiftCannotCheckInWithPastTimestamp(t *testing.T) {
+	now := time.Date(2024, 1, 1, 9, 0, 0, 0, time.UTC)
+	s := newTestScheduler(now)
+	stID, csID, _ := registerTestEntities(s)
+	start := now.Add(time.Hour)
+	end := start.Add(time.Hour)
+	shift, _ := s.CreateShift(stID, csID, start, end)
+	s.clock.(*fakeClock).t = end.Add(time.Minute)
+
+	if _, err := s.CheckIn(shift.ID, end.Add(-time.Minute)); err != ErrShiftEnded {
+		t.Fatalf("当前时间已过班次结束时刻时应返回 ErrShiftEnded，实际 %v", err)
+	}
+}
+
 func TestEndShiftReleaseAndRecreate(t *testing.T) {
 	now := time.Date(2024, 1, 1, 9, 0, 0, 0, time.UTC)
 	s := newTestScheduler(now)

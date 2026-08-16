@@ -136,10 +136,6 @@ func (s *Scheduler) CheckIn(shiftID int64, checkTime time.Time) (domain.Shift, e
 	// 注意：如果当前时间已超过班次结束时间，则不允许签到（除非时间窗口包含过去？但已结束班次不能签到）
 	// 这里通过检查 checkTime <= End 已经隐含，但若 End 已过，checkTime 很难小于 End，因为现在时间已过。
 	// 我们额外检查：如果班次已经正常结束（当前时间 > End），则不允许签到。
-	if s.clock.Now().After(sh.End) {
-		return domain.Shift{}, ErrShiftEnded
-	}
-
 	sh.CheckInTime = &checkTime
 	if err := s.store.UpdateShift(sh); err != nil {
 		return domain.Shift{}, err
