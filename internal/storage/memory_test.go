@@ -59,3 +59,23 @@ func TestFindOverlappingShifts(t *testing.T) {
 		t.Fatalf("期望 0 个重叠班次，实际 %d", len(overlaps))
 	}
 }
+
+func TestFindOverlappingShiftsRespectsEarlyEnd(t *testing.T) {
+	store := NewMemoryStore()
+	now := time.Now()
+	// 原始班次 10:00-14:00，提前到 12:00 结束，释放 12:00 之后的时段
+	earlyEnd := now.Add(3 * time.Hour)
+	sh := domain.Shift{StationID: "st1", CallsignID: "cs1", Start: now.Add(1 * time.Hour), End: now.Add(5 * time.Hour), ActualEnd: &earlyEnd}
+	store.CreateShift(sh)
+
+	// 从释放时刻开始的班次不应视为重叠（按电台查询）
+	overlaps := store.FindOverlappingShifts("st1", "", earlyEnd, earlyEnd.Add(time.Hour))
+	if len(overlaps) != 0 {
+		t.Fatalf("提前结束后释放时段仍判定重叠，期望 0 个，实际 %d", len(overlaps))
+	}
+	// 与原始结束时间重叠但落在提前结束之前的区间仍应判定重叠（按呼号查询）
+	overlaps = store.FindOverlappingShifts("", "cs1", earlyEnd.Add(-time.Hour), now.Add(5*time.Hour))
+	if len(overlaps) != 1 {
+		t.Fatalf("提前结束前的占用时段应仍判定重叠，期望 1 个，实际 %d", len(overlaps))
+	}
+}
